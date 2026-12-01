@@ -8,7 +8,6 @@ import {
   Download,
   Eye,
   FileText,
-  GraduationCap,
   IdCard,
   Info,
   LogOut,

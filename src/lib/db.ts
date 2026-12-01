@@ -11,25 +11,42 @@ import path from 'node:path'
  * Тогда поднимаемся от текущего каталога вверх, пока не найдём корень проекта
  * (prisma/schema.prisma), и берём db/custom.db оттуда. В standalone-режиме cwd
  * — это .next/standalone, поэтому подъём вверх обязателен.
+ *
+ * Относительные file:-пути (как в .env: file:../db/custom.db) делаем абсолютными.
+ * Semantics — как у Prisma CLI: путь считается относительно prisma/, иначе
+ * рантайм резолвит его от рабочего каталога процесса и база «не находится».
  */
-function resolveDatabaseUrl(): string {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL
-
+function findProjectRoot(): string | null {
   let dir = process.cwd()
   for (let i = 0; i < 12; i++) {
-    if (fs.existsSync(path.join(dir, 'prisma', 'schema.prisma'))) {
-      return `file:${path.join(dir, 'db', 'custom.db')}`
-    }
+    if (fs.existsSync(path.join(dir, 'prisma', 'schema.prisma'))) return dir
     const parent = path.dirname(dir)
     if (parent === dir) break
     dir = parent
   }
+  return null
+}
+
+function toAbsoluteDbUrl(url: string): string {
+  const match = /^file:(.+)$/.exec(url)
+  if (!match) return url // не SQLite (например, postgresql://) — не трогаем
+  const file = match[1]
+  const isAbsolute =
+    path.isAbsolute(file) || /^[a-zA-Z]:[\\/]/.test(file) || file.startsWith('~')
+  if (isAbsolute) return url
+  const anchor = findProjectRoot() ?? process.cwd()
+  return `file:${path.resolve(path.join(anchor, 'prisma'), file)}`
+}
+
+function resolveDatabaseUrl(): string {
+  if (process.env.DATABASE_URL) return toAbsoluteDbUrl(process.env.DATABASE_URL)
+
+  const root = findProjectRoot()
+  if (root) return `file:${path.join(root, 'db', 'custom.db')}`
   return `file:${path.join(process.cwd(), 'db', 'custom.db')}`
 }
 
-if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = resolveDatabaseUrl()
-}
+process.env.DATABASE_URL = resolveDatabaseUrl()
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined

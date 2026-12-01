@@ -12,7 +12,6 @@ import {
   Megaphone,
   Moon,
   ScrollText,
-  Sparkles,
   Sun,
   Upload,
   Users2,

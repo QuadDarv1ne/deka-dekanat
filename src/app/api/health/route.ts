@@ -30,6 +30,11 @@ export async function GET() {
     dbOk = false;
   }
 
+  // Память процесса — для наблюдения за утечками при длительной работе
+  // (значения округлены до МБ, персональных данных нет).
+  const mem = process.memoryUsage();
+  const toMb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+
   return NextResponse.json(
     {
       ok: dbOk,
@@ -38,6 +43,11 @@ export async function GET() {
       db: dbOk ? "ok" : "fail",
       date: mskNow().date,
       uptimeSec: Math.round(process.uptime()),
+      memoryMb: {
+        rss: toMb(mem.rss),
+        heapUsed: toMb(mem.heapUsed),
+        heapTotal: toMb(mem.heapTotal),
+      },
     },
     { status: dbOk ? 200 : 503, headers: { "Cache-Control": "no-store" } }
   );

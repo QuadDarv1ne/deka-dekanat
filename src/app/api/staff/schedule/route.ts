@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/api-helpers";
 import { auditEntry, AUDIT } from "@/lib/audit";
 import { getDaySlots } from "@/lib/schedule";
-import { mskNow, humanDate, addDaysIso, minutesToHHMM } from "@/lib/time";
+import { mskNow, humanDate, minutesToHHMM } from "@/lib/time";
 
 /**
  * Изменения расписания: просмотр дня группы (GET) и создание переноса/отмены (POST).

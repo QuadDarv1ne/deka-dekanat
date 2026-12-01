@@ -46,8 +46,23 @@ try {
 }
 
 // ── 2. DATABASE_URL: извне (Docker) → как есть; иначе вычисляем сами ────────
+// Относительные file:-пути нормализуем в абсолютные. В .env путь пишется
+// относительно prisma/schema.prisma (так работает Prisma CLI), но standalone-
+// сервер резолвит его от своего рабочего каталога — и база "не открывается"
+// (health показывает db:"fail"). Резолвим от prisma/ — та же семантика, что
+// у CLI, и путь становится не зависит от каталога запуска.
+function toAbsoluteDbUrl(url) {
+  const match = /^file:(.+)$/.exec(url);
+  if (!match) return url; // не SQLite (например, postgresql://) — не трогаем
+  const file = match[1];
+  if (path.isAbsolute(file) || /^[a-zA-Z]:[\\/]/.test(file) || file.startsWith("~")) return url;
+  return `file:${path.resolve(root, "prisma", file)}`;
+}
+
 if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = `file:${dbFile}`;
+} else {
+  process.env.DATABASE_URL = toAbsoluteDbUrl(process.env.DATABASE_URL);
 }
 console.log(`[deka-start] DATABASE_URL = ${process.env.DATABASE_URL}`);
 

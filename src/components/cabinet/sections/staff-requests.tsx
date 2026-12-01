@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CalendarClock, CheckCheck, CircleDashed, Clock3, Loader2, ThumbsDown, User2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";

@@ -92,6 +92,8 @@ export async function POST(req: NextRequest) {
     ok: true,
     role: user.role,
     name: user.name,
-    redirect: user.role === 'STAFF' ? '/staff' : '/dashboard',
+    // Кабинет — единственный маршрут "/" с SPA-навигацией внутри;
+    // отдельные пути /staff и /dashboard в приложении не существуют.
+    redirect: '/',
   })
 }
