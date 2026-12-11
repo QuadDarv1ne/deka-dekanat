@@ -69,7 +69,7 @@ test('AI output must contain one bounded plain-text step per supplied item', () 
     [first, { ...second, id: 3 }],
     [first, { ...second, step: '<script>console.log(1)</script>' }],
     [first, { ...second, step: 'Ссылка: https://example.invalid' }],
-    [first, { ...second, step: 'x'.repeat(241) }]
+    [first, { ...second, step: 'x'.repeat(141) }]
   ])
     assert.equal(parseStudyAdvice(JSON.stringify(invalid), focus), null);
   assert.equal(parseStudyAdvice('Обычный текст вместо JSON', focus), null);

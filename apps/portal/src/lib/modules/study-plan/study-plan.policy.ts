@@ -3,8 +3,14 @@ import type { Assessment, FocusItem, StudyAdvice, StudyGrade } from './study-pla
 export const DAY_MS = 86_400_000;
 export const MINUTE_MS = 60_000;
 export const PASSING_SCORE = 55;
+/** Совпадает с лимитом в инструкции для модели в `study-plan.service.server.ts`. */
+export const MAX_ADVICE_STEP_CHARS = 140;
 const MAX_FOCUS_ITEMS = 4;
 
+/**
+ * Собирает до четырёх дисциплин для плана: ближайшие неотмеченные аттестации,
+ * затем балл ниже проходного, иначе — топ по текущим оценкам.
+ */
 export function studyFocus(
   grades: StudyGrade[],
   assessments: Assessment[],
@@ -53,14 +59,17 @@ export function studyFocus(
   return focus.slice(0, MAX_FOCUS_ITEMS).map((item, index) => ({ ...item, key: index + 1 }));
 }
 
+/**
+ * Короткий шаг без ИИ: показывается, пока модель недоступна или ответ не прошёл разбор.
+ */
 export function fallbackAdvice(item: FocusItem): string {
   if (item.points !== null && item.points < PASSING_SCORE) {
-    return 'Сверьте пропущенные работы и попросите преподавателя уточнить, за что можно добрать баллы.';
+    return 'Откройте журнал по дисциплине: выпишите пропущенные работы и один вопрос преподавателю о том, как добрать баллы.';
   }
   if (item.assessment) {
-    return 'Уточните список тем. Выпишите три сложных вопроса и попробуйте ответить на них без конспекта.';
+    return 'На 20 минут: список тем к аттестации, три вопроса без конспекта, затем сверка с материалами курса.';
   }
-  return 'Решите одну задачу по последней теме без подсказок и разберите ошибки.';
+  return '15 минут на одну задачу по последней теме без подсказок; ошибки разберите и запишите, что повторить.';
 }
 
 function advicePayload(raw: string) {
@@ -72,6 +81,10 @@ function advicePayload(raw: string) {
   return source.slice(start, end + 1);
 }
 
+/**
+ * Разбирает ответ модели: массив `{ id, step }`, по одному шагу на каждый элемент `focus`.
+ * Допускает строковый `id` из цифр и обёртку в блок reasoning; отбрасывает ссылки и HTML.
+ */
 export function parseStudyAdvice(raw: string, focus: FocusItem[]): StudyAdvice | null {
   let input: unknown;
   try {
@@ -106,7 +119,7 @@ export function parseStudyAdvice(raw: string, focus: FocusItem[]): StudyAdvice |
       .trim();
     if (
       text.length < 12 ||
-      text.length > 240 ||
+      text.length > MAX_ADVICE_STEP_CHARS ||
       /[\u0000-\u001f\u007f<>]|https?:\/\//i.test(text)
     ) {
       return null;

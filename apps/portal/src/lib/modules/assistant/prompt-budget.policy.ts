@@ -47,9 +47,11 @@ function shrinkJson(raw: string, max: number) {
   return JSON.stringify(value);
 }
 
-// The system text can be longer than the whole prompt window once cabinet
-// records are attached. Dropping history from the newest message then removes
-// the question itself, and the model answers without it.
+/**
+ * Укладывает системный текст и историю в лимит символов для llama-server.
+ * Резервирует место под последний вопрос; контекст кабинета сжимает через
+ * удаление хвостов JSON-массивов, а не обрезку строки посередине записи.
+ */
 export function fitChatPrompt(
   preface: string,
   context: string,

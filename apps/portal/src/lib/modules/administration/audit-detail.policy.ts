@@ -23,10 +23,15 @@ function text(value: unknown) {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 }
 
+/** Человекочитаемый заголовок строки журнала по коду действия. */
 export function auditTitle(action: string) {
   return titles[action] ?? action;
 }
 
+/**
+ * Краткая подпись к событию из `metadata` (баллы, статус заявления, номер студенческого и т.д.).
+ * Не подставляет данные заявления для посторонних действий.
+ */
 export function auditDetail(action: string, metadata: Record<string, unknown> | null | undefined) {
   const data = metadata ?? {};
   if (action === 'request.status_changed') {
