@@ -1,5 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
-import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-vercel';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 
@@ -8,7 +8,7 @@ export default defineConfig(() => {
     plugins: [
       sveltekit({
         preprocess: vitePreprocess(),
-        adapter: adapter({ out: process.env.BUILD_DIRECTORY ?? '.output' })
+        adapter: adapter()
         // NOTE: `paths.origin` intentionally omitted so that SvelteKit derives the
         // self-origin from the incoming request URL at runtime. This makes the app
         // work behind any reverse proxy (Caddy, etc.) without rebuilding for each
