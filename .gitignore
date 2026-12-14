@@ -92,6 +92,9 @@ var/
 **/.output/
 **/.test-build/
 **/.sites-runtime/
+# артефакты сборки адаптеров деплоя
+apps/portal/build/
+**/.netlify/
 
 # Внутренние файлы Koda CLI и временная папка архива деплоя
 .koda/

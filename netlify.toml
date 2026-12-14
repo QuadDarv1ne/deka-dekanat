@@ -1,0 +1,21 @@
+# Netlify configuration for Дека (deka-dekanat v.2.0).
+#
+# The SvelteKit app lives in apps/portal, so Netlify runs the build from that
+# directory (base) and publishes the adapter-netlify output ("build").
+#
+# Environment variables to set in the Netlify dashboard (Site settings → Build
+# & deploy → Environment):
+#   - DATABASE_URL   (managed PostgreSQL connection string, e.g. Neon/Supabase)
+#   - DEMO_MODE=true (enables demo accounts + quick sign-in buttons)
+#
+# The adapter emits a Netlify Function for server-side rendering and copies the
+# prerendered/static assets into "build". No extra redirect rules are required:
+# adapter-netlify wires the function and static output automatically.
+
+[build]
+  base = "apps/portal"
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "22"
